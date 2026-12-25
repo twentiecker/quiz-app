@@ -70,8 +70,8 @@ watch(() => route.params.subjectId, loadPackages, { immediate: true })
         :key="packageItem.id"
         class="package-card"
         :to="{
-          name: 'catalog-package-coming-soon',
-          params: { subjectId: route.params.subjectId, packageId: packageItem.id },
+          name: 'quiz-session',
+          params: { packageId: packageItem.id },
         }"
       >
         <span class="subject-icon" aria-hidden="true">
