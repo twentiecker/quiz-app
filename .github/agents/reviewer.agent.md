@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Memeriksa soal, kode, keamanan, dan kesesuaian dengan PRD. Hanya membaca.
+description: Memeriksa kode, keamanan, dan kesesuaian dengan PRD. Hanya membaca.
 tools: ['read', 'search']
 ---
 

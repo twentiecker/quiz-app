@@ -21,11 +21,15 @@ Mata pelajaran, kelas (boleh kosong), level (dasar/menengah/mahir), topik.
 - Ikuti struktur di supabase/migrations/ dan contoh supabase/seed.sql.
 - Level ditulis di nama paket, kelas di grade_level.
 - Pakai ID baru, jangan menimpa data lama. Kalau mapel sudah ada, pakai yang ada.
+- Tulis data dengan INSERT ... VALUES berisi nilai langsung (pola supabase/seed.sql).
+- Soal, opsi, dan kunci pakai ON CONFLICT ... DO UPDATE.
+- Saat merevisi, jangan menukar sort_order antar opsi. Tukar teksnya, lalu sesuaikan kunci.
 
 ## Sebelum selesai
 - Hitung ulang semua kunci.
 - Laporkan jumlah soal dan sebaran posisi jawaban.
 - Tampilkan tabel: nomor, pertanyaan, dan TEKS jawaban benar (bukan ID).
+- Ingatkan admin menjalankan: node scripts/cek-seed.mjs <file seed>
 
 ## Larangan
 Jangan ubah file lain dan jangan jalankan apa pun ke database.
