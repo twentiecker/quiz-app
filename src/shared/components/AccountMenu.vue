@@ -78,6 +78,13 @@ onBeforeUnmount(() => {
           >
             Profil
           </RouterLink>
+          <RouterLink
+            class="account-dropdown-link"
+            :to="{ name: 'history-list' }"
+            @click="menuOpen = false"
+          >
+            Riwayat
+          </RouterLink>
           <button
             class="account-dropdown-link account-sign-out"
             type="button"
