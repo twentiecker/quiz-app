@@ -15,10 +15,15 @@
 3. Pilihan ganda 4 opsi, posisi jawaban diacak tiap sesi.
 4. Skor dan pembahasan tampil setelah selesai.
 5. Tampilan nyaman di HP.
-6. Tanpa login. Admin mengisi soal lewat dashboard Supabase.
+6. Latihan tidak wajib login. Admin mengisi soal lewat dashboard Supabase.
 
 ## Tahap 2
-1. Login dan profil (nama panggilan + avatar).
+1. Login opsional (email + password) dan "Lupa password" lewat email.
+   Saat daftar: nama panggilan, email (diketik dua kali), password.
+   Profil: avatar emoji, nama panggilan, kelas (opsional), email (hanya tampil).
+   Tidak menyimpan nama lengkap dan sekolah. Profil hanya bisa diakses pemiliknya.
+   Login hanya diperlukan untuk riwayat dan leaderboard. Anak yang belum punya
+   email dibantu orang tua.
 2. Riwayat latihan.
 3. Leaderboard per kelas dan per mata pelajaran, dari skor terbaik per paket.
 4. Halaman admin dan import CSV.
