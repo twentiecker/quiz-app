@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { authState, initializeAuthState } from '../../../shared/auth'
 
 const props = defineProps({
   packageItem: {
@@ -42,6 +43,12 @@ const reviewItems = computed(() => {
     }
   })
 })
+
+onMounted(() => {
+  initializeAuthState().catch((error) => {
+    console.error('Gagal memeriksa status login untuk riwayat:', error)
+  })
+})
 </script>
 
 <template>
@@ -59,6 +66,25 @@ const reviewItems = computed(() => {
         {{ result.correct_count }} dari {{ result.total_questions }} jawaban benar
       </p>
     </header>
+
+    <section
+      v-if="!authState.loading && !authState.user && !authState.error"
+      class="quiz-history-prompt"
+      aria-label="Simpan riwayat latihan"
+    >
+      <p>Masuk atau daftar untuk menyimpan riwayat latihan berikutnya.</p>
+      <div class="quiz-history-prompt-actions">
+        <RouterLink class="quiz-history-link" :to="{ name: 'profile-login' }">
+          Masuk
+        </RouterLink>
+        <RouterLink
+          class="quiz-history-link quiz-history-link--quiet"
+          :to="{ name: 'profile-register' }"
+        >
+          Daftar
+        </RouterLink>
+      </div>
+    </section>
 
     <section class="quiz-review" aria-labelledby="review-title">
       <div class="quiz-review-heading">
@@ -161,6 +187,50 @@ const reviewItems = computed(() => {
   margin: 0;
   color: rgb(255 255 255 / 90%);
   font-weight: 700;
+}
+
+.quiz-history-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid #dedcf9;
+  border-radius: 1rem;
+  background: white;
+  color: #514bb9;
+}
+
+.quiz-history-prompt p {
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.quiz-history-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.quiz-history-link {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.75rem;
+  background: #625bd2;
+  color: white;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.quiz-history-link--quiet {
+  border: 1px solid #dedcf9;
+  background: white;
+  color: #514bb9;
 }
 
 .quiz-review {
