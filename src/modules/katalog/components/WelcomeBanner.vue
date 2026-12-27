@@ -12,6 +12,7 @@
         Pilih mata pelajaran favoritmu, lalu mulai latihan dengan cara yang menyenangkan.
         Kamu pasti bisa!
       </p>
+      <AccountMenu />
     </div>
     <svg class="hero-art" viewBox="0 0 240 210" fill="none" role="img" aria-label="Ilustrasi buku dan bintang">
       <ellipse cx="120" cy="184" rx="82" ry="12" fill="#4945B5" opacity=".22" />
@@ -27,3 +28,7 @@
     </svg>
   </section>
 </template>
+
+<script setup>
+import AccountMenu from '../../../shared/components/AccountMenu.vue'
+</script>
