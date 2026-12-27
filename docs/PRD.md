@@ -27,6 +27,7 @@
 2. Riwayat latihan.
 3. Leaderboard per kelas dan per mata pelajaran, dari skor terbaik per paket.
 4. Halaman admin dan import CSV.
+5. Paket dikelompokkan per bab (mapel > bab > paket), dengan filter di daftar paket.
 
 ### Riwayat latihan (5c)
 - Hanya untuk user yang login. Tanpa login tetap bisa latihan, tapi tidak disimpan.
