@@ -1,0 +1,31 @@
+---
+name: tambah-paket-soal
+description: Membuat paket soal pilihan ganda baru berupa file seed SQL. Pakai saat diminta menambah soal atau paket quiz.
+---
+
+# Tambah paket soal
+
+## Tanyakan dulu jika belum disebut
+Mata pelajaran, kelas (boleh kosong), level (dasar/menengah/mahir), topik.
+
+## Syarat soal
+- Minimal 20 soal per paket.
+- Tiap soal 4 opsi berbeda, tepat 1 benar.
+- Jawaban benar disebar rata di sort_order 1-4.
+- Bahasa Indonesia, sesuai usia, kelas, dan level.
+- Pembahasan singkat, jelas, dan sederhana.
+- Jangan mengarang fakta. Kalau ragu, tandai untuk dicek admin.
+
+## Hasil
+- Satu file baru: supabase/seeds/<mapel>-<topik>-<level>.sql
+- Ikuti struktur di supabase/migrations/ dan contoh supabase/seed.sql.
+- Level ditulis di nama paket, kelas di grade_level.
+- Pakai ID baru, jangan menimpa data lama. Kalau mapel sudah ada, pakai yang ada.
+
+## Sebelum selesai
+- Hitung ulang semua kunci.
+- Laporkan jumlah soal dan sebaran posisi jawaban.
+- Tampilkan tabel: nomor, pertanyaan, dan TEKS jawaban benar (bukan ID).
+
+## Larangan
+Jangan ubah file lain dan jangan jalankan apa pun ke database.
