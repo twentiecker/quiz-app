@@ -28,6 +28,13 @@
 3. Leaderboard per kelas dan per mata pelajaran, dari skor terbaik per paket.
 4. Halaman admin dan import CSV.
 
+### Riwayat latihan (5c)
+- Hanya untuk user yang login. Tanpa login tetap bisa latihan, tapi tidak disimpan.
+- Skor dicatat oleh database saat penilaian, bukan dikirim dari browser.
+- Daftar: tanggal, paket, jumlah benar, skor (terbaru di atas).
+- Detail: teks soal, jawaban user, jawaban benar, pembahasan (salinan saat latihan).
+- Riwayat hanya bisa dilihat pemiliknya, tidak bisa diubah dari browser.
+
 ## Yang TIDAK dibuat dulu
 Personalisasi, mode offline, soal audio/gambar, esai, pembayaran.
 
