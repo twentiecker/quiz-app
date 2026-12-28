@@ -10,7 +10,7 @@
 - Admin: satu-satunya yang menambah dan mengubah bank soal.
 
 ## Fitur MVP
-1. Soal dikelompokkan per mata pelajaran dan paket; kelas/jenjang opsional.
+1. Soal dikelompokkan per mata pelajaran dan paket; setiap paket punya kelas/jenjang.
 2. Satu sesi berisi 10 soal yang diambil acak dari bank soal paket.
 3. Pilihan ganda 4 opsi, posisi jawaban diacak tiap sesi.
 4. Skor dan pembahasan tampil setelah selesai.
@@ -21,7 +21,9 @@
 1. Login opsional (email + password) dan "Lupa password" lewat email.
    Saat daftar: nama panggilan, email (diketik dua kali), password.
    Profil: avatar emoji, nama panggilan, kelas (opsional), email (hanya tampil).
-   Tidak menyimpan nama lengkap dan sekolah. Profil hanya bisa diakses pemiliknya.
+   Tidak menyimpan nama lengkap dan sekolah. Profil hanya bisa diakses pemiliknya,
+   kecuali nama panggilan, avatar, dan kelas yang tampil di leaderboard kalau
+   pemiliknya memilih ikut.
    Login hanya diperlukan untuk riwayat dan leaderboard. Anak yang belum punya
    email dibantu orang tua.
 2. Riwayat latihan.
@@ -50,9 +52,14 @@ Leaderboard
 - Yang tampil: nama panggilan, avatar, kelas profil (jika diisi), dan poin.
 - Hanya skor dari sesi yang tercatat yang dihitung.
 - Hanya bisa dilihat user yang login. Tampilkan 10 teratas dan posisiku sendiri.
+- Kalau posisiku di luar 10 besar, tampilkan di baris paling bawah.
+- Poin sama: yang lebih dulu mencapainya berada di atas.
 
 Data
-- Kelas paket hanya angka 1-12 atau kosong, ditampilkan sebagai "Kelas 4".
+- Daftar kelas disimpan di tabel tersendiri dan diisi admin
+  (Kelas 1-12, Umum, S1, S2, S3, Magang, Karyawan, Profesi, dan seterusnya).
+- Paket wajib punya kelas dari daftar itu.
+- Kelas di profil opsional, dipilih dari daftar yang sama.
 
 ## Yang TIDAK dibuat dulu
 Personalisasi, mode offline, soal audio/gambar, esai, pembayaran.
