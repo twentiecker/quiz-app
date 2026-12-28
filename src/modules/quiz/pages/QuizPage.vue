@@ -6,7 +6,11 @@ import LoadError from '../../../shared/components/LoadError.vue'
 import LoadingState from '../../../shared/components/LoadingState.vue'
 import QuizQuestion from '../components/QuizQuestion.vue'
 import QuizResults from '../components/QuizResults.vue'
-import { getQuizSession, gradeQuizSession } from '../services/quizService'
+import {
+  getQuizSession,
+  gradeQuizSession,
+  isQuizSessionAlreadyGraded,
+} from '../services/quizService'
 
 const route = useRoute()
 const quizSession = ref(null)
@@ -18,6 +22,7 @@ const loadFailed = ref(false)
 const submitFailed = ref(false)
 const submitting = ref(false)
 const insufficientQuestions = ref(false)
+const sessionAlreadyGraded = ref(false)
 const availableQuestionCount = ref(0)
 let loadSequence = 0
 
@@ -34,6 +39,7 @@ async function loadQuiz() {
   loadFailed.value = false
   submitFailed.value = false
   submitting.value = false
+  sessionAlreadyGraded.value = false
   result.value = null
   quizSession.value = null
   questionIndex.value = 0
@@ -64,7 +70,7 @@ async function loadQuiz() {
 }
 
 function selectOption(optionId) {
-  if (!currentQuestion.value || submitting.value) {
+  if (!currentQuestion.value || submitting.value || sessionAlreadyGraded.value) {
     return
   }
 
@@ -86,6 +92,7 @@ function goForward() {
     questionIndex.value < 9
     && selectedOptionId.value
     && !submitting.value
+    && !sessionAlreadyGraded.value
   ) {
     questionIndex.value += 1
   }
@@ -94,8 +101,10 @@ function goForward() {
 async function submitAnswers() {
   if (
     !quizSession.value
+    || !quizSession.value.sessionId
     || !selectedOptionId.value
     || submitting.value
+    || sessionAlreadyGraded.value
   ) {
     return
   }
@@ -106,6 +115,7 @@ async function submitAnswers() {
 
   try {
     const scoredResult = await gradeQuizSession(
+      quizSession.value.sessionId,
       quizSession.value.questions,
       selectedAnswers.value,
     )
@@ -117,7 +127,11 @@ async function submitAnswers() {
       return
     }
     console.error('Gagal mengirim jawaban untuk dinilai:', error)
-    submitFailed.value = true
+    if (isQuizSessionAlreadyGraded(error)) {
+      sessionAlreadyGraded.value = true
+    } else {
+      submitFailed.value = true
+    }
   } finally {
     if (requestSequence === loadSequence) {
       submitting.value = false
@@ -171,47 +185,61 @@ watch(() => route.params.packageId, loadQuiz, { immediate: true })
       @retry="loadQuiz"
     />
     <section v-else-if="quizSession && currentQuestion" class="quiz-session">
-      <QuizQuestion
-        :question="currentQuestion"
-        :question-number="questionIndex + 1"
-        :total-questions="10"
-        :selected-option-id="selectedOptionId"
-        @select-option="selectOption"
-      />
-
-      <p v-if="submitFailed" class="quiz-submit-error" role="alert">
-        Jawabanmu masih tersimpan, tetapi belum berhasil dikirim. Coba lagi, ya.
-      </p>
-
-      <nav class="quiz-navigation" aria-label="Navigasi soal">
+      <template v-if="sessionAlreadyGraded">
+        <p class="quiz-submit-error" role="alert">
+          Sesi ini sudah dinilai. Mulai latihan baru untuk mendapatkan sesi dan soal yang baru.
+        </p>
         <button
-          v-if="questionIndex > 0"
-          class="quiz-navigation-back"
+          class="quiz-new-session-button"
           type="button"
-          :disabled="submitting"
-          @click="goBack"
+          @click="loadQuiz"
         >
-          Kembali
+          Mulai latihan baru
         </button>
-        <span v-else aria-hidden="true" />
+      </template>
+      <template v-else>
+        <QuizQuestion
+          :question="currentQuestion"
+          :question-number="questionIndex + 1"
+          :total-questions="10"
+          :selected-option-id="selectedOptionId"
+          @select-option="selectOption"
+        />
 
-        <button
-          class="quiz-navigation-next"
-          type="button"
-          :disabled="!selectedOptionId || submitting"
-          @click="questionIndex === 9 ? submitAnswers() : goForward()"
-        >
-          {{
-            submitting
-              ? 'Mengirim...'
-              : submitFailed
-                ? 'Coba lagi'
-                : questionIndex === 9
-                  ? 'Selesai'
-                  : 'Lanjut'
-          }}
-        </button>
-      </nav>
+        <p v-if="submitFailed" class="quiz-submit-error" role="alert">
+          Jawabanmu masih tersimpan, tetapi belum berhasil dikirim. Coba lagi, ya.
+        </p>
+
+        <nav class="quiz-navigation" aria-label="Navigasi soal">
+          <button
+            v-if="questionIndex > 0"
+            class="quiz-navigation-back"
+            type="button"
+            :disabled="submitting"
+            @click="goBack"
+          >
+            Kembali
+          </button>
+          <span v-else aria-hidden="true" />
+
+          <button
+            class="quiz-navigation-next"
+            type="button"
+            :disabled="!selectedOptionId || submitting"
+            @click="questionIndex === 9 ? submitAnswers() : goForward()"
+          >
+            {{
+              submitting
+                ? 'Mengirim...'
+                : submitFailed
+                  ? 'Coba lagi'
+                  : questionIndex === 9
+                    ? 'Selesai'
+                    : 'Lanjut'
+            }}
+          </button>
+        </nav>
+      </template>
     </section>
   </main>
 </template>
@@ -256,7 +284,8 @@ watch(() => route.params.packageId, loadQuiz, { immediate: true })
 }
 
 .quiz-navigation-back,
-.quiz-navigation-next {
+.quiz-navigation-next,
+.quiz-new-session-button {
   display: inline-flex;
   min-width: 7rem;
   min-height: 3.1rem;
@@ -279,6 +308,14 @@ watch(() => route.params.packageId, loadQuiz, { immediate: true })
   color: #fff;
 }
 
+.quiz-new-session-button {
+  width: fit-content;
+  justify-self: end;
+  border-color: transparent;
+  background: #625bd2;
+  color: #fff;
+}
+
 .quiz-navigation-back:disabled,
 .quiz-navigation-next:disabled {
   cursor: not-allowed;
@@ -286,6 +323,10 @@ watch(() => route.params.packageId, loadQuiz, { immediate: true })
 }
 
 .quiz-navigation-next:not(:disabled):hover {
+  background: #4f49bd;
+}
+
+.quiz-new-session-button:hover {
   background: #4f49bd;
 }
 
