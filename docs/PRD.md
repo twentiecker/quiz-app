@@ -54,6 +54,8 @@ Leaderboard
 - Hanya bisa dilihat user yang login. Tampilkan 10 teratas dan posisiku sendiri.
 - Kalau posisiku di luar 10 besar, tampilkan di baris paling bawah.
 - Poin sama: yang lebih dulu mencapainya berada di atas.
+- Dibuka lewat menu di dropdown avatar. Yang belum ikut tetap bisa melihat.
+- Banner setelah login menampilkan status ikut, klik menuju halaman profil.
 
 Data
 - Daftar kelas disimpan di tabel tersendiri dan diisi admin

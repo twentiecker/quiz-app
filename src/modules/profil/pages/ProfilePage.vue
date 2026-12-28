@@ -25,6 +25,7 @@ onMounted(async () => {
     profile.value = {
       ...profileData,
       class_id: profileData.class_id ?? '',
+      leaderboard_opt_in: profileData.leaderboard_opt_in === true,
     }
     classes.value = classOptions
   } catch (error) {
@@ -54,10 +55,12 @@ async function saveProfile() {
       nickname,
       avatar: profile.value.avatar,
       classId: profile.value.class_id || null,
+      leaderboardOptIn: profile.value.leaderboard_opt_in,
     })
     profile.value = {
       ...updatedProfile,
       class_id: updatedProfile.class_id ?? '',
+      leaderboard_opt_in: updatedProfile.leaderboard_opt_in === true,
     }
     await refreshProfile()
     successMessage.value = 'Profil berhasil disimpan.'
@@ -113,6 +116,16 @@ async function saveProfile() {
               {{ classOption.label }}
             </option>
           </select>
+        </label>
+
+        <label class="leaderboard-opt-in">
+          <input v-model="profile.leaderboard_opt_in" type="checkbox">
+          <span>
+            <strong>Ikut di leaderboard</strong>
+            <small>
+              Jika ikut, nama panggilan, avatar, kelas profil (jika diisi), dan poinmu akan terlihat.
+            </small>
+          </span>
         </label>
 
         <label class="form-field">
@@ -248,6 +261,42 @@ async function saveProfile() {
 }
 
 .form-field small {
+  color: #686d89;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.leaderboard-opt-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #e7e9f8;
+  border-radius: 0.9rem;
+  background: #f9f9ff;
+  color: #292a50;
+  cursor: pointer;
+}
+
+.leaderboard-opt-in input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+  margin: 0.12rem 0 0;
+  accent-color: #625bd2;
+}
+
+.leaderboard-opt-in span {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.leaderboard-opt-in strong {
+  font-size: 0.92rem;
+}
+
+.leaderboard-opt-in small {
   color: #686d89;
   font-size: 0.82rem;
   font-weight: 500;

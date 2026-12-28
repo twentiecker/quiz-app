@@ -38,7 +38,7 @@ async function applySession(session) {
   try {
     const { data, error } = await getSupabaseClient()
       .from('profiles')
-      .select('id, nickname, avatar, kelas')
+      .select('id, nickname, avatar, kelas, leaderboard_opt_in')
       .eq('id', nextUser.id)
       .maybeSingle()
 
@@ -121,7 +121,7 @@ export async function refreshProfile() {
 
   const { data, error } = await getSupabaseClient()
     .from('profiles')
-    .select('id, nickname, avatar, kelas')
+    .select('id, nickname, avatar, kelas, leaderboard_opt_in')
     .eq('id', state.user.id)
     .maybeSingle()
 
