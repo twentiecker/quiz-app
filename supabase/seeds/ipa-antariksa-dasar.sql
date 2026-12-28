@@ -4,12 +4,13 @@ INSERT INTO public.subjects (id, name)
 VALUES ('51000000-0000-4000-8000-000000000001', 'IPA')
 ON CONFLICT (name) DO NOTHING;
 
-INSERT INTO public.packages (id, subject_id, name, grade_level, description)
+INSERT INTO public.packages (id, subject_id, name, grade_level, class_id, description)
 SELECT
     '51000000-0000-4000-8000-000000000002',
     subject.id,
     'Antariksa - Dasar',
     '4',
+    '71000000-0000-4000-8000-000000000004',
     'Mengenal Matahari, Bumi, Bulan, dan planet-planet di tata surya.'
 FROM public.subjects AS subject
 WHERE subject.name = 'IPA'

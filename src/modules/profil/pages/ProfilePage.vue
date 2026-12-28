@@ -2,9 +2,15 @@
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { authState, refreshProfile } from '../../../shared/auth'
-import { getProfile, PROFILE_AVATARS, updateProfile } from '../services/profileService'
+import {
+  getClasses,
+  getProfile,
+  PROFILE_AVATARS,
+  updateProfile,
+} from '../services/profileService'
 
 const profile = ref(null)
+const classes = ref([])
 const loading = ref(true)
 const saving = ref(false)
 const errorMessage = ref('')
@@ -12,7 +18,15 @@ const successMessage = ref('')
 
 onMounted(async () => {
   try {
-    profile.value = await getProfile(authState.user.id)
+    const [profileData, classOptions] = await Promise.all([
+      getProfile(authState.user.id),
+      getClasses(),
+    ])
+    profile.value = {
+      ...profileData,
+      class_id: profileData.class_id ?? '',
+    }
+    classes.value = classOptions
   } catch (error) {
     console.error('Gagal memuat profil:', error)
     errorMessage.value = 'Profil belum berhasil dimuat. Coba muat ulang halaman.'
@@ -36,11 +50,15 @@ async function saveProfile() {
   successMessage.value = ''
   saving.value = true
   try {
-    profile.value = await updateProfile(authState.user.id, {
+    const updatedProfile = await updateProfile(authState.user.id, {
       nickname,
       avatar: profile.value.avatar,
-      kelas: profile.value.kelas?.trim() || null,
+      classId: profile.value.class_id || null,
     })
+    profile.value = {
+      ...updatedProfile,
+      class_id: updatedProfile.class_id ?? '',
+    }
     await refreshProfile()
     successMessage.value = 'Profil berhasil disimpan.'
   } catch (error) {
@@ -85,7 +103,16 @@ async function saveProfile() {
 
         <label class="form-field">
           <span>Kelas (opsional)</span>
-          <input v-model="profile.kelas" type="text" maxlength="20" placeholder="Contoh: 5">
+          <select v-model="profile.class_id">
+            <option value="">Tidak memilih</option>
+            <option
+              v-for="classOption in classes"
+              :key="classOption.id"
+              :value="classOption.id"
+            >
+              {{ classOption.label }}
+            </option>
+          </select>
         </label>
 
         <label class="form-field">
@@ -198,7 +225,8 @@ async function saveProfile() {
   font-weight: 750;
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
   width: 100%;
   min-height: 3rem;
   padding: 0.7rem 0.8rem;
@@ -208,7 +236,8 @@ async function saveProfile() {
   font: inherit;
 }
 
-.form-field input:focus {
+.form-field input:focus,
+.form-field select:focus {
   border-color: #625bd2;
   outline: 3px solid rgb(98 91 210 / 16%);
 }
