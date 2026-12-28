@@ -9,7 +9,7 @@ SELECT
     '51000000-0000-4000-8000-000000000002',
     subject.id,
     'Antariksa - Dasar',
-    '4 SD',
+    '4',
     'Mengenal Matahari, Bumi, Bulan, dan planet-planet di tata surya.'
 FROM public.subjects AS subject
 WHERE subject.name = 'IPA'

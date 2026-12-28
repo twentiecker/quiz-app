@@ -9,8 +9,8 @@ INSERT INTO public.packages (id, subject_id, name, grade_level, description)
 VALUES (
     '20000000-0000-4000-8000-000000000001',
     '10000000-0000-4000-8000-000000000001',
-    'Penjumlahan Cerita',
-    'Dasar',
+    'Penjumlahan Cerita - Dasar',
+    '2',
     'Latihan soal cerita penjumlahan.'
 )
 ON CONFLICT (id) DO UPDATE
