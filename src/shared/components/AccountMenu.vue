@@ -54,9 +54,6 @@ onBeforeUnmount(() => {
       Status akun belum berhasil dimuat.
     </p>
     <template v-else-if="authState.user">
-      <p class="account-greeting">
-        Halo, {{ authState.profile?.nickname || 'Teman' }}!
-      </p>
       <p v-if="authState.error" class="account-profile-error" role="alert">
         Profil akun belum berhasil dimuat.
       </p>
@@ -84,6 +81,13 @@ onBeforeUnmount(() => {
             @click="menuOpen = false"
           >
             Riwayat
+          </RouterLink>
+          <RouterLink
+            class="account-dropdown-link"
+            :to="{ name: 'leaderboard-home' }"
+            @click="menuOpen = false"
+          >
+            Leaderboard
           </RouterLink>
           <button
             class="account-dropdown-link account-sign-out"
@@ -135,13 +139,6 @@ onBeforeUnmount(() => {
   color: white;
 }
 
-.account-greeting {
-  margin: 1rem 0 0;
-  color: #fff3bb;
-  font-size: 1.15rem;
-  font-weight: 850;
-}
-
 .account-loading {
   min-height: 2rem;
   margin-top: 1rem;
@@ -154,6 +151,19 @@ onBeforeUnmount(() => {
   z-index: 3;
   top: 0.85rem;
   right: 0.85rem;
+}
+
+.account-menu--banner {
+  position: absolute;
+  z-index: 3;
+  top: 0.85rem;
+  right: 0.85rem;
+}
+
+.account-menu--banner .account-avatar-wrap {
+  position: relative;
+  top: auto;
+  right: auto;
 }
 
 .account-avatar {

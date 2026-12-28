@@ -76,7 +76,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await getSupabaseClient()
     .from('profiles')
-    .select('id, nickname, avatar, class_id')
+    .select('id, nickname, avatar, class_id, leaderboard_opt_in')
     .eq('id', userId)
     .single()
 
@@ -103,12 +103,20 @@ export async function getClasses() {
   return data
 }
 
-export async function updateProfile(userId, { nickname, avatar, classId }) {
+export async function updateProfile(
+  userId,
+  { nickname, avatar, classId, leaderboardOptIn },
+) {
   const { data, error } = await getSupabaseClient()
     .from('profiles')
-    .update({ nickname, avatar, class_id: classId })
+    .update({
+      nickname,
+      avatar,
+      class_id: classId,
+      leaderboard_opt_in: leaderboardOptIn,
+    })
     .eq('id', userId)
-    .select('id, nickname, avatar, class_id')
+    .select('id, nickname, avatar, class_id, leaderboard_opt_in')
     .single()
 
   if (error) {
