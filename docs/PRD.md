@@ -36,6 +36,24 @@
 - Detail: teks soal, jawaban user, jawaban benar, pembahasan (salinan saat latihan).
 - Riwayat hanya bisa dilihat pemiliknya, tidak bisa diubah dari browser.
 
+### Penilaian berbasis sesi dan leaderboard (5d)
+
+Sesi latihan
+- 10 soal dipilih acak oleh database saat latihan dimulai, lalu dicatat.
+- Satu sesi hanya bisa dinilai sekali, dan semua soal harus dijawab.
+- Latihan tanpa login tetap bisa.
+
+Leaderboard
+- Ikut serta atas pilihan sendiri di halaman profil, default mati, bisa diubah.
+- Poin = jumlah skor terbaik tiap paket dalam satu mata pelajaran.
+- Filter: mata pelajaran dan kelas paket. Semua boleh mencoba kelas mana pun.
+- Yang tampil: nama panggilan, avatar, kelas profil (jika diisi), dan poin.
+- Hanya skor dari sesi yang tercatat yang dihitung.
+- Hanya bisa dilihat user yang login. Tampilkan 10 teratas dan posisiku sendiri.
+
+Data
+- Kelas paket hanya angka 1-12 atau kosong, ditampilkan sebagai "Kelas 4".
+
 ## Yang TIDAK dibuat dulu
 Personalisasi, mode offline, soal audio/gambar, esai, pembayaran.
 
