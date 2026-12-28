@@ -23,7 +23,7 @@ export async function getSubjectPackages(subjectId) {
       .maybeSingle(),
     client
       .from('packages')
-      .select('id, name, description, grade_level, questions(count)')
+      .select('id, name, description, classes(label), questions(count)')
       .eq('subject_id', subjectId)
       .order('name'),
   ])
@@ -40,6 +40,7 @@ export async function getSubjectPackages(subjectId) {
 
   const packages = packagesResult.data.map((packageRow) => {
     const questionCounts = packageRow.questions
+    const classLabel = packageRow.classes?.label
     if (
       !Array.isArray(questionCounts)
       || questionCounts.length !== 1
@@ -47,12 +48,15 @@ export async function getSubjectPackages(subjectId) {
     ) {
       throw new Error('Jumlah soal pada paket tidak dapat dibaca.')
     }
+    if (typeof classLabel !== 'string') {
+      throw new Error('Kelas pada paket tidak dapat dibaca.')
+    }
 
     return {
       id: packageRow.id,
       name: packageRow.name,
       description: packageRow.description,
-      gradeLevel: packageRow.grade_level,
+      classLabel,
       questionCount: questionCounts[0].count,
     }
   })

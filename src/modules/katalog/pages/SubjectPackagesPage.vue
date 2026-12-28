@@ -86,8 +86,8 @@ watch(() => route.params.subjectId, loadPackages, { immediate: true })
             {{ packageItem.description || 'Deskripsi paket belum tersedia.' }}
           </span>
           <span class="package-meta">
-            <span v-if="packageItem.gradeLevel" class="meta-pill meta-pill--yellow">
-              Kelas {{ packageItem.gradeLevel }}
+            <span class="meta-pill meta-pill--yellow">
+              {{ packageItem.classLabel }}
             </span>
             <span class="meta-pill">{{ packageItem.questionCount }} soal</span>
           </span>

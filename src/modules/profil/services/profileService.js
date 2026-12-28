@@ -76,7 +76,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await getSupabaseClient()
     .from('profiles')
-    .select('id, nickname, avatar, kelas')
+    .select('id, nickname, avatar, class_id')
     .eq('id', userId)
     .single()
 
@@ -87,12 +87,28 @@ export async function getProfile(userId) {
   return data
 }
 
-export async function updateProfile(userId, { nickname, avatar, kelas }) {
+export async function getClasses() {
+  const { data, error } = await getSupabaseClient()
+    .from('classes')
+    .select('id, label')
+    .order('sort_order')
+
+  if (error) {
+    throw error
+  }
+  if (!Array.isArray(data)) {
+    throw new Error('Daftar kelas tidak dapat dibaca.')
+  }
+
+  return data
+}
+
+export async function updateProfile(userId, { nickname, avatar, classId }) {
   const { data, error } = await getSupabaseClient()
     .from('profiles')
-    .update({ nickname, avatar, kelas })
+    .update({ nickname, avatar, class_id: classId })
     .eq('id', userId)
-    .select('id, nickname, avatar, kelas')
+    .select('id, nickname, avatar, class_id')
     .single()
 
   if (error) {

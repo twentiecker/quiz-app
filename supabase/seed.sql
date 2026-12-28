@@ -5,18 +5,20 @@ VALUES ('10000000-0000-4000-8000-000000000001', 'Math')
 ON CONFLICT (id) DO UPDATE
 SET name = EXCLUDED.name;
 
-INSERT INTO public.packages (id, subject_id, name, grade_level, description)
+INSERT INTO public.packages (id, subject_id, name, grade_level, class_id, description)
 VALUES (
     '20000000-0000-4000-8000-000000000001',
     '10000000-0000-4000-8000-000000000001',
     'Penjumlahan Cerita - Dasar',
     '2',
+    '71000000-0000-4000-8000-000000000002',
     'Latihan soal cerita penjumlahan.'
 )
 ON CONFLICT (id) DO UPDATE
 SET subject_id = EXCLUDED.subject_id,
     name = EXCLUDED.name,
     grade_level = EXCLUDED.grade_level,
+class_id = EXCLUDED.class_id,
     description = EXCLUDED.description;
 
 INSERT INTO public.questions (id, package_id, question_text, sort_order)
