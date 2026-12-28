@@ -2,80 +2,82 @@ import { getSupabaseClient } from '../../../shared/supabase'
 
 const SESSION_QUESTION_COUNT = 10
 const OPTION_COUNT = 4
-
-function shuffle(items) {
-  const shuffledItems = [...items]
-
-  for (let index = shuffledItems.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1))
-    ;[shuffledItems[index], shuffledItems[swapIndex]] = [
-      shuffledItems[swapIndex],
-      shuffledItems[index],
-    ]
-  }
-
-  return shuffledItems
-}
+const SESSION_ALREADY_GRADED_MESSAGE = 'Quiz session has already been graded'
 
 export async function getQuizSession(packageId) {
-  const client = getSupabaseClient()
-  const [packageResult, questionResult] = await Promise.all([
-    client
-      .from('packages')
-      .select('id, name, subject_id')
-      .eq('id', packageId)
-      .maybeSingle(),
-    client
-      .from('questions')
-      .select('id, question_text, options(id, option_text)')
-      .eq('package_id', packageId),
-  ])
+  const { data, error } = await getSupabaseClient().rpc('start_quiz_session', {
+    p_package_id: packageId,
+  })
 
-  if (packageResult.error) {
-    throw packageResult.error
-  }
-  if (questionResult.error) {
-    throw questionResult.error
-  }
-  if (!packageResult.data) {
-    throw new Error('Paket latihan tidak ditemukan.')
-  }
-  if (!Array.isArray(questionResult.data)) {
-    throw new Error('Daftar soal tidak dapat dibaca.')
+  if (error) {
+    throw error
   }
 
-  if (questionResult.data.length < SESSION_QUESTION_COUNT) {
+  if (
+    !data
+    || !data.package
+    || typeof data.package.id !== 'string'
+    || typeof data.package.name !== 'string'
+    || typeof data.package.subject_id !== 'string'
+    || typeof data.question_count !== 'number'
+    || !Array.isArray(data.questions)
+  ) {
+    throw new Error('Sesi latihan tidak dapat dibaca.')
+  }
+
+  if (data.questions.length < SESSION_QUESTION_COUNT) {
     return {
-      package: packageResult.data,
-      questionCount: questionResult.data.length,
+      package: data.package,
+      questionCount: data.question_count,
       questions: [],
     }
   }
 
-  const randomizedQuestions = shuffle(questionResult.data)
-    .slice(0, SESSION_QUESTION_COUNT)
-    .map((question) => {
-      if (!Array.isArray(question.options) || question.options.length !== OPTION_COUNT) {
-        throw new Error('Ada soal yang belum memiliki empat opsi jawaban.')
-      }
+  if (
+    typeof data.session_id !== 'string'
+    || data.question_count < SESSION_QUESTION_COUNT
+    || data.questions.length !== SESSION_QUESTION_COUNT
+  ) {
+    throw new Error('Sesi latihan tidak lengkap.')
+  }
 
-      return {
-        id: question.id,
-        questionText: question.question_text,
-        options: shuffle(question.options),
-      }
-    })
+  const questions = data.questions.map((question) => {
+    if (
+      !question
+      || typeof question.id !== 'string'
+      || typeof question.question_text !== 'string'
+      || !Array.isArray(question.options)
+      || question.options.length !== OPTION_COUNT
+      || question.options.some(
+        (option) => (
+          !option
+          || typeof option.id !== 'string'
+          || typeof option.option_text !== 'string'
+        ),
+      )
+    ) {
+      throw new Error('Ada soal yang belum memiliki empat opsi jawaban.')
+    }
+
+    return {
+      id: question.id,
+      questionText: question.question_text,
+      options: question.options,
+    }
+  })
 
   return {
-    package: packageResult.data,
-    questionCount: questionResult.data.length,
-    questions: randomizedQuestions,
+    sessionId: data.session_id,
+    package: data.package,
+    questionCount: data.question_count,
+    questions,
   }
 }
 
-export async function gradeQuizSession(questions, selectedAnswers) {
+export async function gradeQuizSession(sessionId, questions, selectedAnswers) {
   if (
-    questions.length !== SESSION_QUESTION_COUNT
+    typeof sessionId !== 'string'
+    || questions.length !== SESSION_QUESTION_COUNT
     || questions.some((question) => !selectedAnswers[question.id])
   ) {
     throw new Error('Pilih jawaban untuk semua soal sebelum menyelesaikan kuis.')
@@ -86,6 +88,7 @@ export async function gradeQuizSession(questions, selectedAnswers) {
     option_id: selectedAnswers[question.id],
   }))
   const { data, error } = await getSupabaseClient().rpc('grade_quiz_session', {
+    p_session_id: sessionId,
     p_answers: answers,
   })
 
@@ -120,4 +123,8 @@ export async function gradeQuizSession(questions, selectedAnswers) {
   }
 
   return data
+}
+
+export function isQuizSessionAlreadyGraded(error) {
+  return error?.message === SESSION_ALREADY_GRADED_MESSAGE
 }
